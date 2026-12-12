@@ -540,7 +540,7 @@ function renderMore(){
   $("view").innerHTML='<div class="glass" style="margin-top:12px"><div class="h">主題</div><div class="chips">'+[["frost","雪山藍"],["sakura","櫻花粉嫩"],["night","夜間"]].map(function(t){return '<button type="button" class="chip '+(S.theme===t[0]?"on":"")+'" data-theme-set="'+t[0]+'">'+t[1]+'</button>';}).join("")+'</div><div class="row" style="margin-top:8px"><button type="button" class="btn pri" id="copy">複製整份行程</button><button type="button" class="btn" id="exp">匯出我的修改</button><button type="button" class="btn" id="imp">匯入</button><button type="button" class="btn" id="reset">清除我的修改</button></div><textarea class="note" id="xcode" placeholder="匯出後代碼會出現在這裡;要匯入,就把朋友傳來的代碼貼在這裡"></textarea><div class="mute" id="xmsg">你改的內容只存在這支手機的瀏覽器裡,朋友看不到。要共用或備份,用「匯出」拿到一串代碼,傳給對方貼上「匯入」。</div></div>'+
   '<div class="glass">'+
   '<details><summary>加到主畫面、離線使用</summary><ul><li>iPhone:用 Safari 開這個網址,按下方的「分享」,選「加入主畫面」</li><li>Android:用 Chrome 開,按右上角「⋮」,選「安裝應用程式」或「加到主畫面」</li><li>加好之後桌面會有圖示,點開是全螢幕。先在有網路時打開一次,之後沒網路也能看行程和注意事項(地圖底圖和照片需要網路)</li></ul></details>'+
-  '<details><summary>多人一起編輯行程</summary><p>行程與景點的內容放在一份共用試算表。有連結的人都能編輯,改完最多一分鐘,大家的網頁就會更新。</p><ul><li>改時間或名稱:直接改表格裡的欄位</li><li>新增一個行程:在最後面新增一列,「種類」填「行程」,「第幾天」填 1 到 6,「時間」填 14:30 這種格式,「名稱」必填</li><li>新增一個景點:「種類」填「景點」,「名稱」必填,「哪幾天」填 1 到 6(可用逗號分開)</li><li>表格壞掉或被誤刪:在試算表「檔案」到「版本記錄」可以還原;表格內容不完整時,網頁會繼續顯示上一次正常的版本</li><li>記帳、勾選、筆記仍然只存在各自的手機</li></ul><p><a class="chip" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/10HQCm3w8EHmOome9aZbUAcuUYow7sQiYwnSQMis-sBc/edit">開啟共用行程表</a></p></details>'+
+  '<details><summary>多人一起編輯行程</summary><p>行程與景點的內容放在一份共用試算表。只有被加入名單的三個 Gmail 能編輯(用那個帳號登入 Google 再開),其他人只能看,改完最多一分鐘,大家的網頁就會更新。</p><ul><li>改時間或名稱:直接改表格裡的欄位</li><li>新增一個行程:在最後面新增一列,「種類」填「行程」,「第幾天」填 1 到 6,「時間」填 14:30 這種格式,「名稱」必填</li><li>新增一個景點:「種類」填「景點」,「名稱」必填,「哪幾天」填 1 到 6(可用逗號分開)</li><li>表格壞掉或被誤刪:在試算表「檔案」到「版本記錄」可以還原;表格內容不完整時,網頁會繼續顯示上一次正常的版本</li><li>記帳、勾選、筆記仍然只存在各自的手機</li></ul><p><a class="chip" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1lvKwaDMbFNd54lArEfXvLLazJRmQFuD9VnQt4REltBE/edit">開啟共用行程表</a></p></details>'+
   '<details open><summary>天氣與穿搭</summary><p>大阪 3 月下旬白天多半 15 到 18 度,早晚仍涼,一天溫差可到 10 度。三月整個月都可能下小雨,帶輕便雨傘。薄毛衣加輕外套,洋蔥式穿搭最好調整。</p><p><a class="chip" target="_blank" rel="noopener" href="'+gUrl("大阪 天氣")+'">查大阪天氣</a> <a class="chip" target="_blank" rel="noopener" href="'+gUrl("京都 天氣")+'">查京都天氣</a></p></details>'+
   '<details><summary>櫻花</summary><p>大阪櫻花通常 3 月下旬開始開,最盛開多在 3 月最後一週到 4 月初,每年會不同。大阪城公園是熱門賞櫻點,花開時人潮明顯變多,Day 2 去大阪城要有心理準備。</p></details>'+
   '<details><summary>上下班尖峰,怎麼避</summary><table><tr><th>地點</th><th>早上</th><th>傍晚</th></tr><tr><td>難波站</td><td>約 7:30 到 9:15(最擠 8:00 到 8:40)</td><td>約 17:30 到 20:00</td></tr></table><p>週間(Day 3 到 Day 5)跨區移動盡量避開這些時間。御堂筋線難波往梅田方向早上有時會擠不上車。</p></details>'+
@@ -631,7 +631,7 @@ function doImport(b){
   SYNC.forEach(function(k){if(o[k]!==undefined)S[k]=o[k];});
   save();m.textContent="已匯入。";render();
 }
-var SHEET="10HQCm3w8EHmOome9aZbUAcuUYow7sQiYwnSQMis-sBc";
+var SHEET="1lvKwaDMbFNd54lArEfXvLLazJRmQFuD9VnQt4REltBE";
 var SKEY="kansai-sheet-csv";
 function parseCSV(t){
   var rows=[],r=[],f="",q=false,i=0;t=t.replace(/^\uFEFF/,"");
