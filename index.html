@@ -15,7 +15,7 @@
 body{background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.55;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:600px;margin:0 auto;padding:12px 12px calc(110px + env(safe-area-inset-bottom))}
-.hero{position:relative;border-radius:26px;overflow:hidden;min-height:132px;background:linear-gradient(var(--h1),var(--h2));color:#fff;padding:18px 18px 14px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero{position:relative;border-radius:26px;overflow:hidden;min-height:168px;background:linear-gradient(var(--h1),var(--h2));color:#fff;padding:18px 18px 14px;display:flex;flex-direction:column;justify-content:flex-end}
 .hero svg{position:absolute;inset:0;width:100%;height:100%}
 .hero h1{position:relative;margin:0;font-family:var(--fd);font-weight:900;font-size:30px;line-height:1.2;text-shadow:0 1px 8px rgba(20,30,60,.35)}
 .hero p{position:relative;margin:2px 0 0;font-size:13.5px;opacity:.95;text-shadow:0 1px 6px rgba(20,30,60,.35)}
@@ -76,7 +76,7 @@ textarea.note{min-height:64px;margin-top:10px;resize:vertical}
 .add{display:grid;grid-template-columns:96px 1fr auto;gap:6px;margin-top:10px}
 .spot{display:flex;flex-direction:column;gap:8px}
 .spot .top{display:flex;gap:10px;align-items:flex-start}
-.spot .pic{width:62px;height:62px;border-radius:14px;background:linear-gradient(135deg,var(--h1),var(--m1));color:#fff;display:grid;place-items:center;flex:0 0 auto}
+.spot .pic{width:84px;height:84px;border-radius:16px;background:linear-gradient(135deg,var(--h1),var(--m1)) center/cover;color:#fff;display:grid;place-items:center;flex:0 0 auto}
 .spot .pic svg{width:28px;height:28px}
 .spot h3{margin:0;font-size:17px;line-height:1.3}
 .spot .tag{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--hi)}
@@ -194,6 +194,21 @@ var SP=[
 {id:"s19",n:"大阪燒",c:"美食",day:[],map:"大阪燒",hours:"",fee:"",stay:"",note:"貼文沒寫店名,待確認"},
 {id:"s20",n:"Riko Kimono Rental(和服租借)",c:"景點",day:[2],map:"Riko Kimono Rental 清水",hours:"",fee:"",stay:"",note:"清水店最大,另有八板店、祇園店;要先預約"}
 ];
+var PH={
+ kiyomizu:["Kiyomizu-dera, Kyoto, November 2016 -01.jpg","Martin Falbisoner","CC BY-SA 4.0"],
+ osakajo:["Osaka Castle Outer Moat and Osaka Business Park, November 2016.jpg","Martin Falbisoner","CC BY-SA 4.0"],
+ doton:["Dotonbori Neon Sign, Osaka 20190415 1.jpg","DXR","CC BY-SA 4.0"],
+ ama:["Amanohashidate view from Kasamatsu Park01s3s4410.jpg","663highland","CC BY 2.5"],
+ fushimi:["Torii path with lantern at Fushimi Inari Taisha Shrine, Kyoto, Japan.jpg","Basile Morin","CC BY-SA 4.0"],
+ arashi:["Bamboo Forest, Arashiyama, Kyoto, Japan.jpg","Basile Morin","CC BY-SA 4.0"],
+ yasaka:["Nishiromon Gate, Yasaka Shrine, Kyoto, West view 20190416 1.jpg","DXR","CC BY-SA 4.0"],
+ wakakusa:["WakakusaYama.jpg","PlusMinus","CC BY 2.5"],
+ rinku:["Rinku premium outlets01s3200.jpg","663highland","CC BY 2.5"],
+ nine:["Sannenzaka street, Kyoto (3811257874).jpg","Andrea Schaffer","CC BY 2.0"]
+};
+var SPH={s1:"osakajo",s2:"kiyomizu",s3:"nine",s4:"yasaka",s5:"doton",s8:"rinku",s9:"ama",s10:"wakakusa",s11:"fushimi",s12:"arashi"};
+var HEROPH={home:"kiyomizu",days:"osakajo",guide:"fushimi",budget:"doton",prep:"ama",more:"arashi"};
+function phUrl(k,w){return "https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(PH[k][0])+"?width="+w;}
 var SPC=["全部","景點","美食","逛街","收藏"];
 var TODO=["確認航班時間,填進首頁航班","確認住宿訂房,填進首頁住宿","買環球影城門票,確認入場方式","確認 KKday 天橋立的集合時間與地點","準備網卡或 eSIM","換日幣","想穿和服的話,預約清水寺和服租借","查最新匯率,填進記帳","下載離線地圖"];
 var LISTS={
@@ -206,8 +221,7 @@ var LT={pack:"行李物品",shop:"購物",food:"想吃",wish:"還沒排進行程
 var S={theme:"",tab:"home",sub:{budget:"add",prep:"todo",lst:"shop"},fl:"o",cat:"全部",q:"",fav:{},done:{},time:{},custom:{},notes:{},flight:{},lodge:{},tgt:"2027-03-22T14:00",exp:[],names:["旅伴A","旅伴B","旅伴C"],rate:"0.21",cap:"",chk:{},addl:{},sim:{on:false,day:0,min:540},mapDay:-1,nid:1,ecat:"餐飲"};
 var DRAFT={amt:"",store:"",note:"",who:0,day:0};
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o){if(k==="sub"){for(var kk in o.sub)S.sub[kk]=o.sub[kk];}else S[k]=o[k];}}}catch(e){}
-if(!S.theme){S.theme=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"night":"frost";}
-if(S.theme==="indigo")S.theme="frost";
+if(!S.themeUser)S.theme="frost";
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -245,7 +259,9 @@ var HERO={home:["關西六天行程","3/22 週一 到 3/27 週六"],days:["每�
 function renderChrome(){
   $("dock").innerHTML=TABS.map(function(t){return '<button type="button" data-tab="'+t[0]+'" class="'+(S.tab===t[0]?"on":"")+'">'+ico(t[2])+'<span>'+t[1]+'</span></button>';}).join("");
   var h=HERO[S.tab];
-  $("hero").innerHTML='<svg viewBox="0 0 400 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0,95L55,50L90,78L150,22L210,82L262,40L322,88L362,62L400,92V140H0Z" fill="var(--m1)" opacity=".6"/><path d="M0,120L80,78L130,102L200,64L282,108L340,84L400,112V140H0Z" fill="var(--m2)" opacity=".85"/><path d="M150,22L132,44L146,40L158,50L168,38Z" fill="#fff" opacity=".8"/><path d="M262,40L246,58L258,54L268,62L278,52Z" fill="#fff" opacity=".7"/></svg><h1>'+h[0]+'</h1><p>'+h[1]+'</p>';
+  var hp=HEROPH[S.tab];
+  $("hero").style.background="linear-gradient(rgba(12,22,44,.10),rgba(12,22,44,.58)),url("+phUrl(hp,1000)+") center/cover,linear-gradient(var(--h1),var(--h2))";
+  $("hero").innerHTML='<h1>'+h[0]+'</h1><p>'+h[1]+'</p>';
 }
 function seg(group,opts,cur){return '<div class="seg">'+opts.map(function(o){return '<button type="button" data-sub="'+group+':'+o[0]+'" class="'+(cur===o[0]?"on":"")+'">'+o[1]+'</button>';}).join("")+'</div>';}
 /* ---------- 首頁 ---------- */
@@ -358,7 +374,7 @@ function guideList(){
     var ic=s.c==="美食"?"fork":s.c==="逛街"?"bag":"mt";
     var tagd=s.day.length?s.day.map(function(i){return D[i].n;}).join("、"):"還沒排";
     function fv(v){return v?esc(v):"待確認";}
-    h+='<div class="glass spot"><div class="top"><div class="pic">'+ico(ic)+'</div><div style="flex:1;min-width:0"><h3>'+esc(s.n)+'</h3><span class="tag">'+s.c+'</span> <span class="tag">'+tagd+'</span></div><button type="button" class="heart '+(S.fav[s.id]?"on":"")+'" data-fav="'+s.id+'" aria-label="收藏">'+(S.fav[s.id]?"♥":"♡")+'</button></div>'+
+    h+='<div class="glass spot"><div class="top"><div class="pic"'+(SPH[s.id]?' style="background-image:url('+phUrl(SPH[s.id],300)+')"':'')+'>'+(SPH[s.id]?'':ico(ic))+'</div><div style="flex:1;min-width:0"><h3>'+esc(s.n)+'</h3><span class="tag">'+s.c+'</span> <span class="tag">'+tagd+'</span></div><button type="button" class="heart '+(S.fav[s.id]?"on":"")+'" data-fav="'+s.id+'" aria-label="收藏">'+(S.fav[s.id]?"♥":"♡")+'</button></div>'+
      '<div class="facts"><div><b>'+fv(s.hours)+'</b><span>開放時間</span></div><div><b>'+fv(s.fee)+'</b><span>門票費用</span></div><div><b>'+fv(s.stay)+'</b><span>建議停留</span></div></div>'+
      '<div class="mute">'+esc(s.note)+'</div><div class="row"><a class="btn" target="_blank" rel="noopener" href="'+mapUrl(s.map)+'">開啟地圖</a><a class="btn" target="_blank" rel="noopener" href="'+gUrl(s.n+" 開放時間 門票")+'">查開放時間</a><a class="btn" target="_blank" rel="noopener" href="'+gUrl(s.n+" 攻略")+'">查攻略</a></div></div>';});
   return h;
@@ -428,6 +444,7 @@ function renderMore(){
   '<details><summary>緊急聯絡</summary><ul><li>日本報警:110;火災與救護車:119</li><li>外交部緊急聯絡中心(24 小時):+886-800-085-095(從海外撥要付國際電話費)</li><li>外交部日本免付費:先撥 001,再撥 010-800-0885-0885(或先撥 0033);要用在日本申辦的手機或市話,公用電話不行</li></ul><p><a class="chip" target="_blank" rel="noopener" href="'+gUrl("台北駐大阪經濟文化辦事處")+'">查駐大阪辦事處</a></p></details>'+
   '<details><summary>實用小提醒</summary><ul><li>梅田站很複雜,預留找路的時間</li><li>大阪府有住宿稅,依房價分級收費,金額到時以飯店為準</li><li>旅館臭蟲可以查 Bed Bugs Japan</li><li>東西買多的話,3COINS 真空壓縮袋有人推薦</li><li>京都一天只排一區最不累</li></ul></details>'+
   '<details><summary>常用日文</summary><ul><li>不好意思,請問〜在哪裡?:すみません、〜はどこですか</li><li>多少錢?:いくらですか</li><li>我要結帳:お会計をお願いします</li><li>可以免稅嗎?:免税できますか</li><li>謝謝:ありがとうございます</li><li>請給我這個:これをください</li></ul></details>'+
+  '<details><summary>照片來源</summary><p>照片來自維基共享資源(Wikimedia Commons),依各自的授權使用。部分照片拍攝季節和你們出發的 3 月不同。</p><ul>'+Object.keys(PH).map(function(k){var p=PH[k];return '<li><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(p[0].replace(/ /g,"_"))+'">'+esc(p[0])+'</a> · '+esc(p[1])+' · '+esc(p[2])+'</li>';}).join("")+'</ul></details>'+
   '<details><summary>資料來源</summary><ul><li><a target="_blank" rel="noopener" href="https://banzokubiology.com/namba-station-commuter-rush/">難波駅の通勤ラッシュ</a></li><li><a target="_blank" rel="noopener" href="https://ja.kyoto.travel/feature/traffic2.php">京都観光 アクセス</a></li><li><a target="_blank" rel="noopener" href="https://kyoto.travel/tw/travel-inspiration/getting-from-kyoto-station-to-kiyomizu-temple-while-avoiding-heavy-traffic/">京都站到清水寺避開人潮</a></li><li><a target="_blank" rel="noopener" href="https://www.boca.gov.tw/fp-87-2121-7a5da-1.html">外交部領事事務局 急難救助專線</a></li><li><a target="_blank" rel="noopener" href="https://www.jeepe.jp/ja/articles/wakakusayama-walking-guide-3446">若草山 開山期間</a></li></ul></details></div>';
 }
 
@@ -442,7 +459,7 @@ document.addEventListener("click",function(e){
   var t=e.target.closest("[data-tab],[data-theme-set],[data-mapday],[data-goday],[data-day],[data-done],[data-shift],[data-addc],[data-delc],[data-addexp],[data-delexp],[data-adda],[data-dela],[data-sub],[data-flsel],[data-cat],[data-fav],[data-ecat],[data-all],[data-lsel],#copy,#reset");
   if(!t)return;var a=t.dataset;
   if(a.tab){S.tab=a.tab;save();render();window.scrollTo(0,0);}
-  else if(a.themeSet){S.theme=a.themeSet;applyTheme();save();render();}
+  else if(a.themeSet){S.theme=a.themeSet;S.themeUser=true;applyTheme();save();render();}
   else if(a.mapday!==undefined){S.mapDay=+a.mapday;save();renderHome();}
   else if(a.goday!==undefined){curDay=+a.goday;S.tab="days";save();render();window.scrollTo(0,0);}
   else if(a.day!==undefined){curDay=+a.day;renderDays();}
