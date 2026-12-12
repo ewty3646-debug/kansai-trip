@@ -113,7 +113,7 @@ footer{margin-top:18px;font-size:12.5px;color:var(--mute)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
 <meta name="theme-color" content="#3d6fd1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -501,12 +501,13 @@ function renderBudget(){
      '<div class="glass"><div class="h">匯率與預算</div><div class="f"><div><span class="mute">1 日圓 = ? 台幣</span><input id="rate" inputmode="decimal" value="'+esc(S.rate)+'"></div><div><span class="mute">預算上限(日圓)</span><input id="cap" inputmode="numeric" value="'+esc(S.cap)+'"></div></div><div class="mute" style="margin-top:6px">匯率請自己查最新的再填,0.21 只是預設。</div></div>';
   }else if(sub==="list"){
     h+='<div class="glass"><div class="h">每天花費</div>'+D.map(function(d,i){return '<div class="exp"><span>'+d.n+'</span><b style="margin-left:auto">'+yen(byDay[i])+'</b></div>';}).join("")+'<div class="h" style="margin-top:12px">分類</div>'+CATS.map(function(c){return '<div class="exp"><span>'+c[0]+'</span><b style="margin-left:auto">'+yen(byCat[c[0]]||0)+'</b></div>';}).join("")+'</div>'+
-     '<div class="glass"><div class="h">全部明細</div>'+(S.exp.length?S.exp.slice().reverse().map(function(e){return '<div class="exp"><span class="mute">'+D[e.day].n+'</span><span>'+esc(e.cat)+(e.store?" · "+esc(e.store):"")+(e.note?"("+esc(e.note)+")":"")+'</span><b style="margin-left:auto">'+yen(e.amt)+'</b><button type="button" class="x" data-delexp="'+e.id+'" aria-label="刪除">×</button></div>';}).join(""):'<div class="mute">還沒有紀錄</div>')+'</div>';
+     '<div class="glass"><div class="h">全部明細</div>'+(S.exp.length?S.exp.slice().reverse().map(function(e){return '<div class="exp"><span class="mute">'+D[e.day].n+'</span><span>'+esc(e.cat)+" · "+esc(S.names[e.who]||"")+(e.store?" · "+esc(e.store):"")+(e.note?"("+esc(e.note)+")":"")+'</span><b style="margin-left:auto">'+yen(e.amt)+'</b><button type="button" class="x" data-delexp="'+e.id+'" aria-label="刪除">×</button></div>';}).join(""):'<div class="mute">還沒有紀錄</div>')+'</div>';
   }else{
     var share=tot/3,cr=[],db=[];
     paid.forEach(function(p,i){var b=p-share;if(b>1)cr.push({i:i,v:b});else if(b<-1)db.push({i:i,v:-b});});
     var lines=[];cr.forEach(function(c){db.forEach(function(x){if(c.v>1&&x.v>1){var m=Math.min(c.v,x.v);lines.push(esc(S.names[x.i])+' 給 '+esc(S.names[c.i])+' <b>'+yen(m)+'</b>');c.v-=m;x.v-=m;}});});
-    h+='<div class="glass"><div class="h">三個人均分</div><div class="av3">'+[0,1,2].map(function(i){return mascot(i,44);}).join("")+'</div><div class="f">'+S.names.map(function(n,i){return '<input data-name="'+i+'" value="'+esc(n)+'" aria-label="旅伴名字">';}).join("")+'</div><div style="margin-top:8px">'+S.names.map(function(n,i){return '<div class="exp"><span>'+esc(n)+' 付了</span><b style="margin-left:auto">'+yen(paid[i])+'</b></div>';}).join("")+'</div><div class="box">'+(lines.length?lines.join("<br>"):"目前不用互相補錢")+'</div><div class="mute" style="margin-top:6px">假設每一筆都三個人平分。</div></div>';
+    h+='<div class="glass"><div class="h">三個人均分</div><div class="av3">'+[0,1,2].map(function(i){return mascot(i,44);}).join("")+'</div><div class="f">'+S.names.map(function(n,i){return '<input data-name="'+i+'" value="'+esc(n)+'" aria-label="旅伴名字">';}).join("")+'</div><div style="margin-top:8px">'+S.names.map(function(n,i){return '<div class="exp"><span>'+esc(n)+' 付了</span><b style="margin-left:auto">'+yen(paid[i])+'</b></div>';}).join("")+'</div><div class="box">'+(lines.length?lines.join("<br>"):"目前不用互相補錢")+'</div><div class="mute" style="margin-top:6px">假設每一筆都三個人平分。</div></div>'+
+     '<div class="glass"><div class="h">三個人的帳合在一起</div><div class="mute">每個人在自己手機記帳,「誰付的」選自己。要合併時:朋友按「匯出記帳碼」傳給你,你把代碼貼在下面按「合併匯入」,上面就會算出三個人互相要補多少。合併只會新增缺的紀錄,不會刪掉或蓋掉你原本的帳,重複匯入也不會重複算。</div><div class="row" style="margin-top:8px"><button type="button" class="btn" id="bexp">匯出記帳碼</button><button type="button" class="btn pri" id="bimp">合併匯入</button></div><textarea class="note" id="bcode" placeholder="匯出的代碼會出現在這裡;要合併,就把朋友的代碼貼在這裡"></textarea><div class="mute" id="bmsg"></div></div>';
   }
   $("view").innerHTML=h;
 }
@@ -562,7 +563,7 @@ function render(){
 function applyTheme(){document.documentElement.setAttribute("data-theme",S.theme);}
 function listItems(key,gi){return key==="todo"?TODO:LISTS[key].g[gi][1];}
 document.addEventListener("click",function(e){
-  var t=e.target.closest("[data-tab],[data-theme-set],[data-mapday],[data-goday],[data-day],[data-done],[data-shift],[data-addc],[data-delc],[data-addexp],[data-delexp],[data-adda],[data-dela],[data-sub],[data-flsel],[data-cat],[data-fav],[data-ecat],[data-all],[data-lsel],#copy,#reset,#exp,#imp");
+  var t=e.target.closest("[data-tab],[data-theme-set],[data-mapday],[data-goday],[data-day],[data-done],[data-shift],[data-addc],[data-delc],[data-addexp],[data-delexp],[data-adda],[data-dela],[data-sub],[data-flsel],[data-cat],[data-fav],[data-ecat],[data-all],[data-lsel],#copy,#reset,#exp,#imp,#bexp,#bimp");
   if(!t)return;var a=t.dataset;
   if(a.tab){S.tab=a.tab;save();render();window.scrollTo(0,0);}
   else if(a.themeSet){S.theme=a.themeSet;S.themeUser=true;applyTheme();save();render();}
@@ -578,7 +579,7 @@ document.addEventListener("click",function(e){
   else if(a.cat){S.cat=a.cat;save();renderGuide();}
   else if(a.fav){S.fav[a.fav]=!S.fav[a.fav];save();renderGuide();}
   else if(a.ecat){S.ecat=a.ecat;renderBudget();}
-  else if(a.addexp){var amt=parseFloat(DRAFT.amt);if(amt>0){S.exp.push({id:S.nid++,day:DRAFT.day,cat:S.ecat,amt:amt,who:DRAFT.who,store:DRAFT.store.trim(),note:DRAFT.note.trim()});DRAFT.amt="";DRAFT.store="";DRAFT.note="";save();renderBudget();}}
+  else if(a.addexp){var amt=parseFloat(DRAFT.amt);if(amt>0){S.exp.push({id:uid(),day:DRAFT.day,cat:S.ecat,amt:amt,who:DRAFT.who,store:DRAFT.store.trim(),note:DRAFT.note.trim()});DRAFT.amt="";DRAFT.store="";DRAFT.note="";save();renderBudget();}}
   else if(a.delexp){S.exp=S.exp.filter(function(x){return String(x.id)!==a.delexp;});save();renderBudget();}
   else if(a.all){var q=a.all.split(":"),its=listItems(q[0],+q[1]),n=0;its.forEach(function(_,i){if(S.chk[q[0]+"-"+q[1]+"-"+i])n++;});its.forEach(function(_,i){S.chk[q[0]+"-"+q[1]+"-"+i]=(n!==its.length);});save();renderPrep();}
   else if(a.lsel){S.sub.lst=a.lsel;save();renderPrep();}
@@ -586,6 +587,8 @@ document.addEventListener("click",function(e){
   else if(a.dela){var pp=a.dela.split(":");S.addl[pp[0]].splice(+pp[1],1);Object.keys(S.chk).forEach(function(k){if(k.indexOf(pp[0]+"-a-")===0)delete S.chk[k];});save();renderPrep();}
   else if(t.id==="copy"){copyAll(t);}
   else if(t.id==="exp"){doExport();}
+  else if(t.id==="bexp"){bExport();}
+  else if(t.id==="bimp"){bImport();}
   else if(t.id==="imp"){doImport(t);}
   else if(t.id==="reset"){if(t.dataset.arm){var th=S.theme;try{localStorage.removeItem(KEY);}catch(x){}location.reload();}else{t.dataset.arm="1";t.textContent="再按一次確定清除";setTimeout(function(){t.textContent="清除我的修改";delete t.dataset.arm;},3000);}}
 });
@@ -615,6 +618,32 @@ document.addEventListener("input",function(e){
 });
 document.addEventListener("toggle",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.oid){S.open[t.dataset.oid]=t.open;save();}},true);
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="q"){e.target.blur();}});
+function uid(){return "e"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function ekey(e){return [e.day,e.cat,e.amt,e.who,e.store,e.note].join("|");}
+function bExport(){
+  var ta=$("bcode"),m=$("bmsg");
+  var code="KE1:"+btoa(unescape(encodeURIComponent(JSON.stringify(S.exp))));
+  ta.value=code;ta.focus();ta.select();
+  var done=function(ok){m.textContent=ok?"記帳碼已複製,貼到群組傳給大家。":"請長按上面的代碼,手動全選複製。";};
+  try{navigator.clipboard.writeText(code).then(function(){done(true);},function(){done(false);});}catch(e){done(false);}
+}
+function bImport(){
+  var ta=$("bcode"),m=$("bmsg"),v=ta.value.trim();
+  if(v.indexOf("KE1:")!==0){m.textContent="先把朋友給你的記帳碼(KE1: 開頭)貼到上面的框框。";return;}
+  var arr;try{arr=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));}catch(e){m.textContent="代碼格式不對,請重新複製完整的一串。";return;}
+  if(!Array.isArray(arr)){m.textContent="代碼格式不對。";return;}
+  var ids={},keys={};S.exp.forEach(function(e){ids[e.id]=1;keys[ekey(e)]=1;});
+  var add=0;
+  arr.forEach(function(e){
+    if(!e||!(e.amt>0)||!(e.day>=0&&e.day<D.length)||!(e.who>=0&&e.who<3))return;
+    var legacy=typeof e.id==="number";
+    if(legacy?keys[ekey(e)]:ids[e.id])return;
+    var n={id:legacy?uid():e.id,day:e.day,cat:String(e.cat||"其他"),amt:+e.amt,who:e.who,store:String(e.store||""),note:String(e.note||"")};
+    S.exp.push(n);ids[n.id]=1;keys[ekey(n)]=1;add++;
+  });
+  save();renderBudget();
+  var m2=$("bmsg");if(m2)m2.textContent=add?("已合併,新增 "+add+" 筆。"):"沒有新的紀錄(可能已經合併過)。";
+}
 var SYNC=["fav","done","time","custom","notes","flight","lodge","tgt","exp","names","rate","cap","chk","addl","nid"];
 function doExport(){
   var o={v:7},ta=$("xcode"),m=$("xmsg");SYNC.forEach(function(k){o[k]=S[k];});
