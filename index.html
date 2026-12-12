@@ -112,6 +112,12 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 footer{margin-top:18px;font-size:12.5px;color:var(--mute)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#3d6fd1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="關西行程">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
@@ -316,7 +322,7 @@ var IC={
 function ico(k,cls){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';}
 function dayItems(di){
   var d=D[di],out=[];
-  d.items.forEach(function(it,i){var id=d.id+"-"+i;out.push({id:id,t:S.time[id]||it.t,w:it.w,d:it.d,map:it.map,loc:it.loc,go:it.go||0});});
+  d.items.forEach(function(it,i){var id=d.id+"-"+i;out.push({id:id,t:S.time[id]||it.t,w:it.w,d:it.d,map:it.map,loc:it.loc,go:it.go||0,k:it.k||IMAP[id]});});
   (S.custom[d.id]||[]).forEach(function(c){out.push({id:c.id,t:S.time[c.id]||c.t,w:c.w,custom:true,loc:null,go:0});});
   out.sort(function(a,b){return tm(a.t)-tm(b.t);});
   return out;
@@ -362,7 +368,7 @@ function drawMap(){
   try{
     if(LM){try{LM.remove();}catch(x){}LM=null;LMK=null;}
     w.innerHTML='<div id="lmap"></div>';
-    LM=L.map("lmap",{scrollWheelZoom:false}).setView([34.75,135.5],9);
+    LM=L.map("lmap",{scrollWheelZoom:false}).setView([34.75,135.5],9,{animate:false});
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 貢獻者'}).addTo(LM);
     var days=S.mapDay===-1?D.map(function(_,i){return i;}):[S.mapDay];
     var cols=["#3d6fd1","#d9487f","#1d7a4d","#b4531a","#7a3fb0","#0b7e8a"];
@@ -373,9 +379,9 @@ function drawMap(){
       var g=GEO[k],on=!!used[k];if(on)all.push(g);
       var mk=L.marker(g,{icon:L.divIcon({className:"lp"+(on?"":" off"),html:'<i class="dt"></i><b class="lb">'+esc(GN[k])+'</b>',iconSize:[0,0],iconAnchor:[7,7]})}).addTo(LM);
       mk.bindPopup('<b>'+esc(GN[k])+'</b><br><a target="_blank" rel="noopener" href="'+mapUrl(g[0]+","+g[1])+'">開 Google 地圖</a>');});
-    if(all.length)LM.fitBounds(all,{padding:[34,34],maxZoom:12});
+    if(all.length)LM.fitBounds(all,{padding:[34,34],maxZoom:12,animate:false});
     LMK=L.marker(GEO.kix,{zIndexOffset:1000,interactive:false,icon:L.divIcon({className:"",html:'<div class="mg">'+[0,1,2].map(function(i){return mascot(i,30);}).join("")+'</div>',iconSize:[110,38],iconAnchor:[55,44]})}).addTo(LM);
-    setTimeout(function(){if(LM)LM.invalidateSize();},250);
+    setTimeout(function(){try{if(LM&&$("lmap")===LM.getContainer())LM.invalidateSize();}catch(e){}},250);
     tick();
   }catch(err){LM=null;LMK=null;drawSvgMap();}
 }
@@ -424,7 +430,7 @@ function tick(){
     else h+='<div class="next">今天的行程都走完了</div>';
     box.innerHTML=h;
   }
-  if(LMK){var gk=GEO[at]?at:"kix";LMK.setLatLng(GEO[gk]);}
+  if(LMK){try{var gk=GEO[at]?at:"kix";LMK.setLatLng(GEO[gk]);}catch(e){}}
   if(mk&&LOC[at])mk.style.transform="translate("+LOC[at].x+"px,"+LOC[at].y+"px)";
 }
 
@@ -439,7 +445,7 @@ function renderDays(){
     h+='<li class="'+(dn?"done ":"")+(it.id===curId?"cur":"")+'"><div class="row"><input class="time" type="time" data-id="'+it.id+'" value="'+it.t+'" aria-label="時間"><span class="what">'+esc(it.w)+'</span>'+(it.custom?'<button type="button" class="x" data-delc="'+it.id+'" aria-label="刪除">×</button>':'')+'</div>';
     if(it.d)h+='<div class="det">'+esc(it.d)+'</div>';
     if(it.go>0)h+='<div class="det">下一站移動約 '+it.go+' 分鐘(估計)</div>';
-    if(IMAP[it.id])h+=infoHtml(IMAP[it.id],"t-"+it.id);
+    if(it.k)h+=infoHtml(it.k,"t-"+it.id);
     h+='<div class="mini"><button type="button" class="chip '+(dn?"ok":"")+'" data-done="'+it.id+'">'+(dn?"已完成 ✓":"標記完成")+'</button>'+(it.map?'<a class="chip" target="_blank" rel="noopener" href="'+mapUrl(it.map)+'">地圖</a>':'')+'</div></li>';});
   h+='</ol><div class="add"><input type="time" id="ct" value="12:00" aria-label="新增項目時間"><input id="cw" placeholder="新增自己的項目,例如:買伴手禮"><button type="button" class="btn" data-addc="1">新增</button></div>';
   h+='<div class="delay"><span>行程延誤了?把還沒完成的項目往後順延</span>'+[15,30,60].map(function(n){return '<button type="button" class="btn" data-shift="'+n+'">+'+(n===60?"1 小時":n+" 分")+'</button>';}).join("")+'<button type="button" class="btn" data-shift="0">還原時間</button></div>';
@@ -470,7 +476,7 @@ function guideList(){
     function fv(v){return v?esc(v):"待確認";}
     h+='<div class="glass spot"><div class="top"><div class="pic"'+(SPH[s.id]?' style="background-image:url('+phUrl(SPH[s.id],300)+')"':'')+'>'+(SPH[s.id]?'':ico(ic))+'</div><div style="flex:1;min-width:0"><h3>'+esc(s.n)+'</h3><span class="tag">'+s.c+'</span> <span class="tag">'+tagd+'</span></div><button type="button" class="heart '+(S.fav[s.id]?"on":"")+'" data-fav="'+s.id+'" aria-label="收藏">'+(S.fav[s.id]?"♥":"♡")+'</button></div>'+
      '<div class="facts"><div><b>'+fv(s.hours)+'</b><span>開放時間</span></div><div><b>'+fv(s.fee)+'</b><span>門票費用</span></div><div><b>'+fv(s.stay)+'</b><span>建議停留</span></div></div>'+
-     '<div class="mute">'+esc(s.note)+'</div>'+(SIMAP[s.id]?infoHtml(SIMAP[s.id],"g-"+s.id):"")+'<div class="row"><a class="btn" target="_blank" rel="noopener" href="'+mapUrl(s.map)+'">開啟地圖</a><a class="btn" target="_blank" rel="noopener" href="'+gUrl(s.n+" 開放時間 門票")+'">查開放時間</a><a class="btn" target="_blank" rel="noopener" href="'+gUrl(s.n+" 攻略")+'">查攻略</a></div></div>';});
+     '<div class="mute">'+esc(s.note)+'</div>'+((s.i||SIMAP[s.id])?infoHtml(s.i||SIMAP[s.id],"g-"+s.id):"")+'<div class="row"><a class="btn" target="_blank" rel="noopener" href="'+mapUrl(s.map)+'">開啟地圖</a><a class="btn" target="_blank" rel="noopener" href="'+gUrl(s.n+" 開放時間 門票")+'">查開放時間</a><a class="btn" target="_blank" rel="noopener" href="'+gUrl(s.n+" 攻略")+'">查攻略</a></div></div>';});
   return h;
 }
 
@@ -533,6 +539,8 @@ function renderPrep(){
 function renderMore(){
   $("view").innerHTML='<div class="glass" style="margin-top:12px"><div class="h">主題</div><div class="chips">'+[["frost","雪山藍"],["sakura","櫻花粉嫩"],["night","夜間"]].map(function(t){return '<button type="button" class="chip '+(S.theme===t[0]?"on":"")+'" data-theme-set="'+t[0]+'">'+t[1]+'</button>';}).join("")+'</div><div class="row" style="margin-top:8px"><button type="button" class="btn pri" id="copy">複製整份行程</button><button type="button" class="btn" id="exp">匯出我的修改</button><button type="button" class="btn" id="imp">匯入</button><button type="button" class="btn" id="reset">清除我的修改</button></div><textarea class="note" id="xcode" placeholder="匯出後代碼會出現在這裡;要匯入,就把朋友傳來的代碼貼在這裡"></textarea><div class="mute" id="xmsg">你改的內容只存在這支手機的瀏覽器裡,朋友看不到。要共用或備份,用「匯出」拿到一串代碼,傳給對方貼上「匯入」。</div></div>'+
   '<div class="glass">'+
+  '<details><summary>加到主畫面、離線使用</summary><ul><li>iPhone:用 Safari 開這個網址,按下方的「分享」,選「加入主畫面」</li><li>Android:用 Chrome 開,按右上角「⋮」,選「安裝應用程式」或「加到主畫面」</li><li>加好之後桌面會有圖示,點開是全螢幕。先在有網路時打開一次,之後沒網路也能看行程和注意事項(地圖底圖和照片需要網路)</li></ul></details>'+
+  '<details><summary>多人一起編輯行程</summary><p>行程與景點的內容放在一份共用試算表。有連結的人都能編輯,改完最多一分鐘,大家的網頁就會更新。</p><ul><li>改時間或名稱:直接改表格裡的欄位</li><li>新增一個行程:在最後面新增一列,「種類」填「行程」,「第幾天」填 1 到 6,「時間」填 14:30 這種格式,「名稱」必填</li><li>新增一個景點:「種類」填「景點」,「名稱」必填,「哪幾天」填 1 到 6(可用逗號分開)</li><li>表格壞掉或被誤刪:在試算表「檔案」到「版本記錄」可以還原;表格內容不完整時,網頁會繼續顯示上一次正常的版本</li><li>記帳、勾選、筆記仍然只存在各自的手機</li></ul><p><a class="chip" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/10HQCm3w8EHmOome9aZbUAcuUYow7sQiYwnSQMis-sBc/edit">開啟共用行程表</a></p></details>'+
   '<details open><summary>天氣與穿搭</summary><p>大阪 3 月下旬白天多半 15 到 18 度,早晚仍涼,一天溫差可到 10 度。三月整個月都可能下小雨,帶輕便雨傘。薄毛衣加輕外套,洋蔥式穿搭最好調整。</p><p><a class="chip" target="_blank" rel="noopener" href="'+gUrl("大阪 天氣")+'">查大阪天氣</a> <a class="chip" target="_blank" rel="noopener" href="'+gUrl("京都 天氣")+'">查京都天氣</a></p></details>'+
   '<details><summary>櫻花</summary><p>大阪櫻花通常 3 月下旬開始開,最盛開多在 3 月最後一週到 4 月初,每年會不同。大阪城公園是熱門賞櫻點,花開時人潮明顯變多,Day 2 去大阪城要有心理準備。</p></details>'+
   '<details><summary>上下班尖峰,怎麼避</summary><table><tr><th>地點</th><th>早上</th><th>傍晚</th></tr><tr><td>難波站</td><td>約 7:30 到 9:15(最擠 8:00 到 8:40)</td><td>約 17:30 到 20:00</td></tr></table><p>週間(Day 3 到 Day 5)跨區移動盡量避開這些時間。御堂筋線難波往梅田方向早上有時會擠不上車。</p></details>'+
@@ -547,6 +555,7 @@ function renderMore(){
 
 /* ---------- 事件 ---------- */
 function render(){
+  if(S.tab!=="home"&&LM){try{LM.remove();}catch(e){}LM=null;LMK=null;}
   renderChrome();
   ({home:renderHome,days:renderDays,guide:renderGuide,budget:renderBudget,prep:renderPrep,more:renderMore})[S.tab]();
 }
@@ -622,13 +631,66 @@ function doImport(b){
   SYNC.forEach(function(k){if(o[k]!==undefined)S[k]=o[k];});
   save();m.textContent="已匯入。";render();
 }
+var SHEET="10HQCm3w8EHmOome9aZbUAcuUYow7sQiYwnSQMis-sBc";
+var SKEY="kansai-sheet-csv";
+function parseCSV(t){
+  var rows=[],r=[],f="",q=false,i=0;t=t.replace(/^\uFEFF/,"");
+  for(;i<t.length;i++){var c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c==='"')q=true;
+    else if(c===","){r.push(f);f="";}
+    else if(c==="\n"){r.push(f);rows.push(r);r=[];f="";}
+    else if(c!=="\r")f+=c;}
+  if(f!==""||r.length){r.push(f);rows.push(r);}
+  return rows;
+}
+function padT(x){var m=/^(\d{1,2}):(\d{2})/.exec(String(x||"").trim());return m?(m[1].length<2?"0":"")+m[1]+":"+m[2]:null;}
+function applySheet(txt){
+  try{
+    var rows=parseCSV(txt);
+    if(!rows.length||rows[0][0].trim()!=="種類")return false;
+    var items=D.map(function(){return [];}),spots=[],n=0;
+    rows.slice(1).forEach(function(r,ri){
+      var kind=(r[0]||"").trim();
+      if(kind==="行程"){
+        var di=parseInt(r[2],10)-1,t=padT(r[3]);
+        if(!(di>=0&&di<D.length)||!t||!(r[4]||"").trim())return;
+        var loc=(r[7]||"").trim();if(!(LOC[loc]||GEO[loc]||loc==="tpe"))loc=null;
+        items[di].push({t:t,w:r[4].trim(),d:(r[5]||"").trim()||undefined,map:(r[6]||"").trim()||undefined,loc:loc||undefined,go:parseInt(r[8],10)||0,k:(r[9]||"").trim()||undefined});n++;
+      }else if(kind==="景點"){
+        if(!(r[4]||"").trim())return;
+        var days=(r[15]||"").split(/[,、 ]+/).map(function(x){return parseInt(x,10)-1;}).filter(function(x){return x>=0&&x<D.length;});
+        var id=(r[1]||"").trim()||("x"+ri);
+        spots.push({id:id,n:r[4].trim(),c:(r[10]||"").trim()||"景點",day:days,map:(r[6]||"").trim()||r[4].trim(),hours:(r[11]||"").trim(),fee:(r[12]||"").trim(),stay:(r[13]||"").trim(),note:(r[14]||"").trim(),i:(r[9]||"").trim()||undefined});
+      }
+    });
+    if(n<10||spots.length<5)return false;
+    D.forEach(function(d,i){if(items[i].length)d.items=items[i];});
+    SP=spots;
+    return true;
+  }catch(e){return false;}
+}
+function applyCache(){try{var c=localStorage.getItem(SKEY);if(c)applySheet(c);}catch(e){}}
+function loadSheet(){
+  var u="https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&_="+Date.now();
+  fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
+    var old="";try{old=localStorage.getItem(SKEY)||"";}catch(e){}
+    if(t===old)return;
+    if(applySheet(t)){try{localStorage.setItem(SKEY,t);}catch(e){}
+      var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;render();}
+  }).catch(function(){});
+}
 function copyAll(b){
   var s="關西六天行程\n";
   D.forEach(function(d,i){s+="\n"+d.n+" "+d.date+" "+d.title+"\n";dayItems(i).forEach(function(it){s+="  "+it.t+" "+it.w+"\n";});if(d.warn)s+="  提醒:"+d.warn+"\n";});
   function ok(){b.textContent="已複製";setTimeout(function(){b.textContent="複製整份行程";},1800);}
   try{navigator.clipboard.writeText(s).then(ok,function(){b.textContent="複製失敗";});}catch(err){b.textContent="複製失敗";}
 }
+applyCache();
 applyTheme();render();
+loadSheet();
+setInterval(function(){if(!document.hidden)loadSheet();},60000);
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 setInterval(tick,1000);
 </script>
 </body>
